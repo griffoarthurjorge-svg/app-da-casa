@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3451d1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Casa"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233451d1'/%3E%3Cpath d='M16 32l16-14 16 14v16H38V38H26v10H16z' fill='white'/%3E%3C/svg%3E"><link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233451d1'/%3E%3Cpath d='M16 32l16-14 16 14v16H38V38H26v10H16z' fill='white'/%3E%3C/svg%3E">
+<script>try{const l=document.createElement("link");l.rel="manifest";l.href=URL.createObjectURL(new Blob([JSON.stringify({name:"App da casa",short_name:"Casa",display:"standalone",start_url:location.href.split("#")[0],background_color:"#f4f6fb",theme_color:"#3451d1",icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233451d1'/%3E%3Cpath d='M16 32l16-14 16 14v16H38V38H26v10H16z' fill='white'/%3E%3C/svg%3E",sizes:"any",type:"image/svg+xml"}]})],{type:"application/manifest+json"}));document.head.appendChild(l)}catch(e){}</script>
+<title>App da casa</title>
+<meta name="claude:search" content="App de tarefas domésticas para a família. A família cria tarefas, os filhos enviam foto e os pais aprovam, com placar, histórico, mural, agenda, contas e mesada. Tem modo escuro e letra grande.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#0f1b33;--mu:#5b6781;--ac:#3451d1;--on:#fff;--ln:#e3e8f2;--sh:0 1px 2px #0f1b3314,0 6px 18px #0f1b3310;--g:#15803d;--r:#b91c1c;--y:#b45309}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1120;--card:#151e33;--ink:#eef2fb;--mu:#9fb0cc;--ac:#8fb0ff;--on:#0b1120;--ln:#26324d;--sh:none;--g:#4ade80;--r:#f87171;--y:#fbbf24;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0b1120;--card:#151e33;--ink:#eef2fb;--mu:#9fb0cc;--ac:#8fb0ff;--on:#0b1120;--ln:#26324d;--sh:none;--g:#4ade80;--r:#f87171;--y:#fbbf24;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(96px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;justify-content:space-between;align-items:center;margin:4px 0 12px}
+.top small{margin:0;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.72rem}
+.top h1{margin:2px 0 0;font-size:1.6rem;letter-spacing:-.02em}
+.av{width:44px;height:44px;border-radius:50%;background:var(--ac);color:var(--on);display:grid;place-items:center;font-weight:700;font-size:1.1rem}
+h2{font-size:1.05rem;margin:22px 4px 6px;color:var(--mu)}h3{font-size:1rem;margin:14px 4px 4px}
+section{background:var(--card);border-radius:18px;padding:16px;margin:10px 0;box-shadow:var(--sh);border:1px solid var(--ln);overflow-wrap:anywhere}
+section h2{margin:0 0 12px;color:var(--ink)}
+small{color:var(--mu);display:block;margin-top:2px}
+img{max-width:100%;border-radius:12px;display:block;margin:10px 0}
+button,input,select,textarea{font:inherit;color:var(--ink);min-height:46px;border-radius:12px;max-width:100%}
+input,select,textarea{width:100%;margin:6px 0 12px;padding:10px 12px;background:var(--bg);border:1.5px solid var(--ln)}
+input[type=file]{padding:8px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);border-color:var(--ac)}
+label{display:block;font-weight:600;font-size:.92rem}
+button{padding:8px 16px;border:1.5px solid var(--ln);background:var(--card);font-weight:600;cursor:pointer;margin:6px 6px 0 0}
+button.p,button.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
+button.full{width:100%;margin:6px 0 0}
+.chip{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.78rem;font-weight:700;background:var(--ln);color:var(--mu);margin-bottom:6px}
+.chip.g{background:color-mix(in srgb,var(--g) 18%,transparent);color:var(--g)}.chip.r{background:color-mix(in srgb,var(--r) 18%,transparent);color:var(--r)}.chip.y{background:color-mix(in srgb,var(--y) 18%,transparent);color:var(--y)}
+.hero{background:var(--ac);color:var(--on);border-radius:18px;padding:18px;margin:8px 0}.hero b{font-size:1.5rem}
+.bar{height:8px;border-radius:99px;background:#ffffff40;margin-top:12px}.bar i{display:block;height:100%;border-radius:99px;background:var(--on)}
+.login{min-height:80vh;display:flex;flex-direction:column;justify-content:center}.login h1{margin:0 0 4px}.login p{color:var(--mu);margin:0 0 16px}
+.brand{width:64px;height:64px;border-radius:18px;background:var(--ac);color:var(--on);display:grid;place-items:center;margin-bottom:14px}.brand svg{width:34px;height:34px}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:9;flex-wrap:nowrap;gap:2px;overflow-x:auto;background:var(--card);border-top:1px solid var(--ln);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+nav.tabs button{flex:1 0 64px;min-height:54px;margin:0;border:0;background:none;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.7rem;padding:4px}
+nav.tabs button.on{color:var(--ac);background:none}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}nav.tabs svg{width:24px;height:24px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.cal button{padding:0;margin:0}
+.dia{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 8px}.dia input{width:22px;height:22px;min-height:0;margin:0}
+#msg{font-weight:700;min-height:1.4em;padding:0 4px;color:var(--ac)}
+</style></head><body><main id="app"></main>
+<script>
+let KIDS=['Filho A','Filha B','Filho C'];
+const CFG={url:'https://gnujrisssuhjsgylrcvv.supabase.co',key:'sb_publishable_kq8wx-YuJdeOf2MzciCx9w_BULj29_P'};
+const sb=/^https:/.test(CFG.url)&&window.supabase?supabase.createClient(CFG.url,CFG.key):null;
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const add=(n,b=new Date())=>{const d=new Date(b);d.setDate(d.getDate()+n);return iso(d)};
+const br=s=>s.split('-').reverse().join('/');
+const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let n=Date.now();const id=()=>'i'+(crypto.randomUUID?crypto.randomUUID():n++);
+const task=(t,who,day,hour)=>({id:id(),t,who,day,hour:hour||'23:59',st:'fazer'});
+let S={tasks:[task('Lavar a louça','Filho C',add(0),'22:00'),task('Pôr o lixo para fora','Filha B',add(0),'19:00'),task('Dar ração ao cachorro','Filho A',add(0))],notes:[],events:[],bills:[],req:[],pay:{},pref:{}};
+try{S=JSON.parse(localStorage.casa)||S}catch(e){}
+if(sb)S={tasks:[],series:[],notes:[],events:[],bills:[],req:[],pay:{},pins:{},pref:(()=>{try{return JSON.parse(localStorage.casa_pref)||{}}catch(e){return{}}})()};S.series||=[];S.pins||={};['claims','album','alerts','trips'].forEach(k=>S[k]||=[]);
+const renew=()=>{for(const s of S.series){if(sb&&!parent()&&s.by!==me)continue;let d=add(1,s.until+'T12:00');while(d<=add(28)){const w=new Date(d+'T12:00').getDay();if(s.rep==='1'||(s.rep==='d'&&s.dias.includes(w))||(s.rep==='7'&&w===s.wd))S.tasks.push({...task(s.t,s.who==='Rodízio'?KIDS[s.n++%3]:s.who,d,s.hour),by:s.by,sid:s.id});s.until=d;d=add(1,d+'T12:00')}}save()};
+let me=null,tab='Hoje',msg='',day=add(0),month=add(0).slice(0,7);
+let prof=null,snap={},q=Promise.resolve(),rt;
+const COL=['tasks','series','notes','events','bills','req','pay','claims','album','alerts','trips'];
+const rowsOf=c=>c==='pay'?Object.entries(S.pay).map(([k,t])=>[k,{t}]):S[c].map(x=>[x.id,x]);
+const load=async()=>{const pf=await sb.from('profiles').select('name,role');if(pf.error)throw pf.error;KIDS=pf.data.filter(p=>p.role==='kid').map(p=>p.name);
+ for(const c of COL){let qy=sb.from(c).select('id,data');if(c==='album')qy=qy.order('id',{ascending:false}).limit(40);const{data,error}=await qy;if(error)throw error;snap[c]=Object.fromEntries(data.map(r=>[r.id,JSON.stringify(r.data)]));if(c==='pay')S.pay=Object.fromEntries(data.map(r=>[r.id,r.data.t]));else S[c]=data.map(r=>r.data)}};
+const sync=async()=>{try{for(const c of COL){const cur=Object.fromEntries(rowsOf(c)),old=snap[c]||{};const up=Object.entries(cur).filter(([k,v])=>old[k]!==JSON.stringify(v)).map(([k,v])=>({id:k,data:v})),del=Object.keys(old).filter(k=>!(k in cur));
+ if(up.length){const{error}=await sb.from(c).upsert(up);if(error)throw error}
+ if(del.length){const{error}=await sb.from(c).delete().in('id',del);if(error)throw error}
+ snap[c]=Object.fromEntries(Object.entries(cur).map(([k,v])=>[k,JSON.stringify(v)]))}}
+ catch(e){msg='Não foi possível salvar. Você pode estar sem internet ou sem permissão.';try{await load()}catch(x){}render()}};
+const save=()=>{try{localStorage.casa_pref=JSON.stringify(S.pref);if(!sb)localStorage.casa=JSON.stringify(S)}catch(e){}if(sb)q=q.then(sync);return q};
+const start=async u=>{const{data:p}=await sb.from('profiles').select('name,role').eq('id',u.id).single();if(!p){msg='Perfil não encontrado. Peça a quem configurou o app.';return}prof=p;me=p.name;tab='Hoje';await load();renew();
+ sb.channel('casa').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(rt);rt=setTimeout(async()=>{if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;try{await load()}catch(e){}render()},500)}).subscribe()};
+const parent=()=>prof?prof.role==='parent':me==='Mãe'||me==='Pai';
+const due=x=>new Date(x.day+'T'+x.hour);
+const inTrip=x=>{const t=S.trips.find(y=>y.id==='trip');return t&&t.on&&t.who.includes(x.who)&&x.day>=t.from&&x.day<=t.to};
+const status=x=>x.st==='dispensada'?'Dispensada':(x.st==='fazer'||x.st==='rec')&&inTrip(x)?'Em viagem':x.st==='ok'?(x.late?'Aprovada com atraso':'Aprovada'):x.st==='pend'?'Esperando aprovação'+(x.late?' (com atraso)':''):due(x)<new Date()?'Não cumprida':x.st==='rec'?'Recusada, refazer':'A fazer';
+const week=()=>{const d=new Date();return add(-((d.getDay()+6)%7))};
+const score=k=>{const a=S.tasks.filter(x=>x.who===k&&!x.by&&x.day>=week()&&x.day<=add(6,week()+'T12:00'));const ok=a.filter(x=>x.st==='ok'&&!x.late).length,no=a.filter(x=>status(x)==='Não cumprida'||x.st==='ok'&&x.late).length;return{ok,no,p:ok+no?Math.round(ok/(ok+no)*100):null,rec:a.filter(x=>x.st==='rec').length,pend:a.filter(x=>x.st==='pend').length,ex:S.req.filter(q=>q.who===k&&q.type==='Tarefa extra'&&q.result==='aceito'&&q.day>=week()).length}};
+const btn=(a,l,v='',c='')=>`<button data-a="${a}" data-v="${E(v)}" class="${c}">${l}</button>`;
+const box=h=>`<section>${h}</section>`;
+const field=(i,l,type='text',v='')=>`<label>${l}<input id="${i}" type="${type}" value="${E(v)}"></label>`;
+const pick=(i,l,o)=>`<label>${l}<select id="${i}">${o.map(x=>{const[v,t]=Array.isArray(x)?x:[x,x];return `<option value="${E(v)}">${E(t)}</option>`}).join('')}</select></label>`;
+const chip=s=>`<span class="chip ${/^Aprov/.test(s)?'g':/^N/.test(s)?'r':/^Esper|^Recus/.test(s)?'y':''}">${s}</span>`;
+const info=x=>`${chip(status(x))}<br><b>${E(x.t)}</b><small>${E(x.who)}, ${br(x.day)} até ${x.hour}${x.sent?'. Enviada '+E(x.sent):''}${x.by?'. Criada por '+E(x.by)+', não conta no placar':''}</small>${x.why?`<small>Motivo da recusa: ${E(x.why)}</small>`:''}`;
+const list=(a,f,empty)=>a.length?a.map(f).join(''):box(empty);
+
+const foodBanner=()=>{const a=S.alerts.find(x=>x.id==='food');if(!a||Date.now()-a.ts>5400000||localStorage.foodSeen===String(a.ts))return'';return `<div class="hero"><b>Comida pronta!</b><br>${E(a.who)} avisou às ${new Date(a.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}.<br>${btn('foodok','Ok, já vi',a.ts)}</div>`};
+const IC={Hoje:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',Criar:'<path d="M12 5v14M5 12h14"/>',Placar:'<path d="M6 20V10M12 20V4M18 20v-7"/>',Histórico:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',Mural:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8 9h8M8 13h6"/>',Agenda:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',Contas:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>',Mesada:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 010 3h-3a1.5 1.5 0 000 3h4"/>',Reclamações:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>',Viagem:'<path d="M3 12l18-8-8 18-2-8z"/>',Ajustes:'<path d="M5 8h14M5 16h14"/><circle cx="9" cy="8" r="2"/><circle cx="15" cy="16" r="2"/>'};
+const ico=t=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[t]||''}</svg>`;
+const V={
+Hoje(){
+ if(parent())return '<h2>Para aprovar</h2>'+list(S.tasks.filter(x=>x.st==='pend'),x=>box(info(x)+(x.img?`<img src="${x.img}" alt="Foto de comprovação">`:'<small>Sem foto.</small>')+field('w'+x.id,'Motivo, se for recusar')+field('d'+x.id,'Refazer até','date',add(1))+btn('ok','Aprovar',x.id,'p')+' '+btn('no','Recusar',x.id)),'Nada esperando aprovação.')
+ +'<h2>Pedidos dos filhos</h2>'+list(S.req.filter(r=>!r.done),r=>box(`<b>${E(r.who)}: ${E(r.type)}</b><small>${E(r.text)}</small>${r.img?`<img src="${r.img}" alt="Foto do extra">`:''}`+btn('yes','Aceitar',r.id,'p')+' '+btn('deny','Negar',r.id)),'Nenhum pedido.');
+ const mine=S.tasks.filter(x=>x.who===me&&x.st!=='dispensada'&&(x.day===add(0)||(x.st!=='ok'&&x.day>=week()&&x.day<=add(6)))).sort((a,b)=>due(a)-due(b));
+ const swaps=S.req.filter(r=>!r.done&&r.to===me&&!r.accepted);
+ const td=mine.filter(x=>x.day===add(0)),dn=td.filter(x=>x.st==='ok'||x.st==='pend').length;return `<div class="hero"><b>${dn} de ${td.length}</b> tarefas de hoje enviadas<div class="bar"><i style="width:${td.length?dn/td.length*100:0}%"></i></div></div>`+swaps.map(r=>box(`<b>${E(r.who)} pede troca</b><small>${E(r.text)}</small>`+btn('take','Aceitar troca',r.id,'p')+' '+btn('deny','Recusar',r.id))).join('')
+ +'<h2>Minhas tarefas</h2>'+list(mine,x=>box(info(x)+(x.st==='fazer'||x.st==='rec'?`${btn('done','Marcar como feita',x.id,'p')}<label>Ou envie com foto (opcional)<input type="file" accept="image/*" capture="environment" data-photo="${x.id}"></label>`:'')),'Nenhuma tarefa por agora.')
+ +box('<h3>Falar com os pais</h3>'+pick('rt','Tipo',['Justificativa','Tarefa extra','Algo acabou','Sugestão de tarefa','Troca'])+pick('rk','Tarefa (justificativa ou troca)',[['','Nenhuma'],...mine.filter(x=>x.st!=='ok').map(x=>[x.id,x.t+' '+br(x.day)])])+pick('rw','Trocar com',KIDS.filter(k=>k!==me))+field('rx','Explique')+'<label>Foto (opcional)<input id="rf" type="file" accept="image/*" capture="environment"></label>'+btn('req','Enviar','','p'));
+},
+Criar(){return box('<h2>Nova tarefa</h2>'+field('t','Tarefa')+pick('who','Responsável',parent()?[...KIDS,'Rodízio']:[me])+(parent()?'':'<small>A tarefa é sua e não conta no placar. Os pais aprovam a foto.</small>')+field('day','Primeiro dia','date',add(0))+field('hour','Hora (opcional)','time')+pick('rep','Repetir',[['0','Não repete'],['1','Todo dia, renova sozinha'],['d','Alguns dias da semana, renova sozinha'],['7','Toda semana, renova sozinha']])+'<p>Se escolheu “alguns dias”, marque quais:</p><nav>'+['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((d,i)=>`<label class="dia"><input type="checkbox" class="wd" value="${i}">${d}</label>`).join('')+'</nav>'+btn('new','Criar','','p'))
+ +'<h2>Repetições ativas</h2>'+list(S.series.filter(s=>parent()||s.by===me),s=>box(`<b>${E(s.t)}</b><small>${E(s.who)}, ${s.rep==='1'?'todo dia':s.rep==='7'?'toda semana':'alguns dias'}</small>`+btn('stop','Parar repetição',s.id)),'Nenhuma repetição.')+'<h2>Próximas</h2>'+list(S.tasks.filter(x=>x.day>=add(0)&&x.st==='fazer'&&(parent()||x.by===me)).sort((a,b)=>due(a)-due(b)).slice(0,15),x=>box(info(x)+btn('del','Apagar',x.id)),'Sem tarefas futuras.')},
+Placar(){const r=KIDS.map(k=>{const a=S.tasks.filter(x=>x.who===k&&!x.by&&x.day>=week()&&x.day<=add(6,week()+'T12:00'));const ok=a.filter(x=>x.st==='ok'&&!x.late).length,no=a.filter(x=>status(x)==='Não cumprida'||x.st==='ok'&&x.late).length;return{k,ok,no,p:ok+no?Math.round(ok/(ok+no)*100):null,ex:S.req.filter(q=>q.who===k&&q.type==='Tarefa extra'&&q.result==='aceito'&&q.day>=week()).length}}).sort((a,b)=>(b.p??-1)-(a.p??-1));
+ return '<h2>Placar da semana</h2>'+r.map(x=>box(`<b>${x.k}: ${x.p===null?'sem resultado ainda':x.p+'%'}</b><small>Cumpriu ${x.ok}, não cumpriu ${x.no}, extras ${x.ex}</small>`)).join('')},
+Histórico(){return '<h2>Quem fez o quê</h2>'+list(S.tasks.filter(x=>x.day<=add(0)||x.st!=='fazer').sort((a,b)=>due(b)-due(a)).slice(0,60),x=>box(info(x)),'Ainda sem histórico.')},
+Mural(){return '<h2>Mural da casa</h2>'+field('note','Novo aviso')+btn('note','Publicar','','p')+list(S.notes,x=>box(`${E(x.text)}<small>${x.who}, ${br(x.day)}</small>`+(parent()||x.who===me?btn('rmn','Apagar',x.id):'')),'Nenhum aviso.')+V.Reclamações()},
+Agenda(){const[y,m]=month.split('-').map(Number),first=new Date(y,m-1,1).getDay(),len=new Date(y,m,0).getDate();
+ let g=['D','S','T','Q','Q','S','S'].map(d=>`<b>${d}</b>`).join('')+'<span></span>'.repeat(first);
+ for(let i=1;i<=len;i++){const d=month+'-'+String(i).padStart(2,'0');g+=btn('day',i+(S.events.some(e=>e.day===d)?'•':''),d,d===day?'on':'')}
+ return `<h2>Agenda ${String(m).padStart(2,'0')}/${y}</h2>${btn('mon','Mês anterior',-1)} ${btn('mon','Próximo mês',1)}${box(`<div class="cal">${g}</div>`)}<h3>${br(day)}</h3>`+list(S.events.filter(e=>e.day===day),e=>box(`${E(e.text)}<small>${e.who}</small>`+(parent()||e.who===me?btn('rme','Apagar',e.id):'')),'Nada marcado.')+field('ev','Novo compromisso (hora e o quê)')+btn('ev','Adicionar','','p')+V.Viagem()},
+Contas(){return '<h2>Contas e compras</h2>'+field('bill','Novo item')+btn('bill','Adicionar','','p')+['A fazer','Fazendo','Feito'].map((c,i)=>`<h3>${c}</h3>`+list(S.bills.filter(b=>b.col===i),b=>box(E(b.text)+'<br>'+(i<2?btn('mv','Avançar',b.id):btn('rmb','Apagar',b.id))),'Vazio.')).join('')},
+Mesada(){return '<h2>Resumo e mesada da semana</h2><small>Privado dos pais. Decida a mesada com base no resumo.</small>'+KIDS.map(k=>{const s=score(k);return box(`<b>${k}</b><small>Cumpriu ${s.ok}, não cumpriu ${s.no}${s.p===null?'':' ('+s.p+'%)'}. Esperando aprovação: ${s.pend}. Para refazer: ${s.rec}. Extras aceitos: ${s.ex}.</small>`+field('m'+k,'Dinheiro, academia ou outro','text',S.pay[k]||'')+btn('pay','Salvar',k,'p'))}).join('')},
+Reclamações(){return '<h2>Reclamações</h2><small>Fale do problema, não da pessoa.</small>'+box(field('ct','O que aconteceu')+'<label>Foto (opcional)<input id="cf" type="file" accept="image/*"></label>'+btn('claim','Enviar','','p'))+list(S.claims.slice().sort((a,b)=>b.ts-a.ts),c=>box(`<span class="chip ${c.res?'g':'y'}">${c.res?'Resolvida':'Aberta'}</span><br>${E(c.text)}<small>${E(c.who)}, ${br(c.day)}</small>`+(c.img?`<img src="${c.img}" alt="Foto da reclamação">`:'')+(parent()&&!c.res?btn('claimres','Marcar como resolvida',c.id,'p'):'')+(parent()||c.who===me?btn('claimrm','Apagar',c.id):'')),'Nenhuma reclamação.')},
+Viagem(){const tr=S.trips.find(x=>x.id==='trip');return '<h2>Modo viagem</h2>'+(tr?box(`<b>${E(tr.dest)}</b><small>${br(tr.from)} a ${br(tr.to)}. Em viagem: ${E(tr.who.join(', '))}. As tarefas deles não contam como falha nesse período.</small>`+(parent()?btn('tripoff','Encerrar viagem'):'')):parent()?box(field('td','Destino')+field('tf','Ida','date',add(0))+field('tt','Volta','date',add(7))+'<p>Quem viaja:</p><nav>'+KIDS.map(k=>`<label class="dia"><input type="checkbox" class="tv" value="${E(k)}">${E(k)}</label>`).join('')+'</nav>'+btn('tripon','Ativar modo viagem','','p')):box('Nenhuma viagem ativa.'))+'<h2>Fotos da família</h2>'+box('<label>Foto<input id="ap" type="file" accept="image/*"></label>'+field('ac','Legenda (opcional)')+btn('photo','Compartilhar','','p'))+list(S.album.slice().sort((a,b)=>b.ts-a.ts),p=>box(`<img src="${p.img}" alt="${E(p.cap||'Foto da família')}">${E(p.cap||'')}<small>${E(p.who)}, ${br(p.day)}</small>`+(parent()||p.who===me?btn('photorm','Apagar',p.id):'')),'Ainda sem fotos.')},
+Ajustes(){const p=S.pref[me]||{};return box('<h2>Ajustes</h2>'+btn('theme',p.dark?'Usar modo claro':'Usar modo escuro')+' '+btn('font','Mudar tamanho da letra')+(!parent()&&S.pay[me]?`<p>Sua mesada: ${E(S.pay[me])}</p>`:'')+field('np','Nova senha (mínimo 6 caracteres)','password')+btn('pin','Trocar senha')+'<p>'+btn('out','Sair')+'</p>')}
+};
+function render(){
+ const p=S.pref[me]||{},r=document.documentElement;
+ if(p.dark===undefined)delete r.dataset.theme;else r.dataset.theme=p.dark?'dark':'light';
+ r.style.fontSize=[100,125,150][p.size||0]+'%';document.body.style.fontSize='1rem';
+ let h;
+ if(!me)h='<div class="login"><div class="brand"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z"/></svg></div><h1>App da casa</h1><p>Entre para ver as tarefas da família.</p>'+box(field('email','E-mail','email')+field('pin','Senha','password')+btn('in','Entrar','','p full'))+'</div>';
+ else{const tabs=['Hoje','Criar','Placar','Histórico','Mural','Agenda',...(parent()?['Contas','Mesada']:[]),'Ajustes'];
+  const late=S.tasks.filter(x=>x.who===me&&(x.st==='fazer'||x.st==='rec')&&x.day===add(0)&&due(x)>new Date()).length,wait=S.tasks.filter(x=>x.st==='pend').length;
+  h=`<header class="top"><div><small>App da casa</small><h1>Olá, ${E(me)}</h1></div><div class="av">${E(me[0])}</div></header><nav class="tabs">${tabs.map(t=>`<button data-a="tab" data-v="${t}" class="${t===tab?'on':''}">${ico(t)}<span>${t}</span></button>`).join('')}</nav>`+(parent()?wait&&box(`${wait} foto(s) esperando aprovação.`)||'':late&&box(`Você tem ${late} tarefa(s) para hoje.`)||'')+foodBanner()+(tab==='Hoje'?btn('food','Avisar: comida pronta','','full'):'')+V[tab]()}
+ app.innerHTML=h+`<p id="msg" role="status">${E(msg)}</p>`;
+}
+const val=i=>(document.getElementById(i)?.value||'').trim();
+const shrink=(f,m=480)=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,m/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.6))};i.onerror=no;i.src=u});
+const stamp=()=>new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+app.addEventListener('change',async e=>{const k=e.target.dataset.photo;if(!k||!e.target.files[0])return;const x=S.tasks.find(t=>t.id===k);
+ const f0=e.target.files[0];if(Date.now()-f0.lastModified>6e5){msg='Essa foto é antiga. Tire uma foto agora.';return render()}try{x.img=await shrink(f0);x.late=due(x)<new Date();x.st='pend';x.sent=stamp();x.why='';msg='Foto enviada.';save()}catch(err){msg='Não consegui ler a foto.'}render()});
+app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,v}=b.dataset;msg='';
+ const T=S.tasks.find(x=>x.id===v),R=S.req.find(x=>x.id===v),need=i=>{const t=val(i);if(!t)msg='Preencha o campo antes de enviar.';return t};let t;
+ if(a==='in'){if(!sb)msg='Configure a URL e a chave do Supabase no início do arquivo.';else{const{data,error}=await sb.auth.signInWithPassword({email:val('email'),password:val('pin')});if(error)msg='Não entrou: '+error.message;else await start(data.user)}}
+ else if(a==='out'){if(sb){await sb.removeAllChannels();await sb.auth.signOut()}me=null;prof=null}else if(a==='tab')tab=v;
+ else if(a==='done'){T.late=due(T)<new Date();T.st='pend';T.sent=stamp();T.why='';T.img=''}
+ else if(a==='ok'){T.st='ok';delete T.img}
+ else if(a==='no'){if(t=need('w'+v)){T.st='rec';T.why=t;T.day=val('d'+v)||add(1);T.hour='23:59';T.late=false}}
+ else if(a==='stop'){S.series=S.series.filter(s=>s.id!==v);S.tasks=S.tasks.filter(x=>!(x.sid===v&&x.st==='fazer'&&x.day>add(0)))}
+ else if(a==='pin'){t=val('np');if(t.length<6)msg='Use pelo menos 6 caracteres.';else{const{error}=await sb.auth.updateUser({password:t});msg=error?'Não foi possível trocar a senha.':'Senha trocada.'}}
+ else if(a==='del')S.tasks=S.tasks.filter(x=>x!==T);
+ else if(a==='new'){if(t=need('t')){const rep=val('rep'),start=val('day')||add(0),w=val('who'),dias=[...document.querySelectorAll('.wd:checked')].map(c=>+c.value);if(rep==='d'&&!dias.length){msg='Marque pelo menos um dia da semana.';return render()}if(rep==='0')S.tasks.push({...task(t,w==='Rodízio'?KIDS[0]:w,start,val('hour')),by:parent()?'':me});else S.series.push({id:id(),t,who:w,rep,dias,wd:new Date(start+'T12:00').getDay(),hour:val('hour')||'23:59',by:parent()?'':me,until:add(-1,start+'T12:00'),n:0});renew();msg='Tarefa criada.'}}
+ else if(a==='req'){const type=val('rt'),k=val('rk'),f=document.getElementById('rf').files[0];
+  if((type==='Justificativa'||type==='Troca')&&!k)msg='Escolha a tarefa.';
+  else if(t=need('rx')){const x=S.tasks.find(q=>q.id===k);let img='';if(f&&Date.now()-f.lastModified>6e5){msg='Essa foto é antiga. Tire uma foto agora.';return render()}try{if(f)img=await shrink(f)}catch(err){msg='Não consegui ler a foto.';return render()}S.req.push({id:id(),who:me,type,task:k,to:type==='Troca'?val('rw'):'',text:(x?x.t+': ':'')+t,img,day:add(0)});msg='Enviado.'}}
+ else if(a==='take'){const x=S.tasks.find(q=>q.id===R.task);if(x)x.who=me;R.accepted=true;msg='Troca feita. Os pais serão informados.'}
+ else if(a==='yes'||a==='deny'){if(R.type==='Troca'&&a==='yes'&&!R.accepted){msg='O irmão ainda não aceitou.'}else{R.done=true;delete R.img;R.result=a==='yes'?'aceito':'negado';const x=S.tasks.find(q=>q.id===R.task);if(a==='yes'&&R.type==='Justificativa'&&x)x.st='dispensada';if(a==='deny'&&R.accepted&&x)x.who=R.who}}
+ else if(a==='note'){if(t=need('note'))S.notes.unshift({id:id(),who:me,text:t,day:add(0)})}
+ else if(a==='rmn')S.notes=S.notes.filter(x=>x.id!==v);
+ else if(a==='claim'){if(t=need('ct')){const f=document.getElementById('cf').files[0];let img='';try{if(f)img=await shrink(f)}catch(err){msg='Não consegui ler a foto.';return render()}S.claims.push({id:id(),who:me,text:t,img,ts:Date.now(),day:add(0)});msg='Reclamação enviada.'}}
+ else if(a==='claimres'){const c=S.claims.find(x=>x.id===v);c.res=true;delete c.img}
+ else if(a==='claimrm')S.claims=S.claims.filter(x=>x.id!==v);
+ else if(a==='tripon'){const w=[...document.querySelectorAll('.tv:checked')].map(c=>c.value);if(!val('td')||!val('tf')||!val('tt')||!w.length)msg='Preencha destino, datas e escolha quem viaja.';else{S.trips=S.trips.filter(x=>x.id!=='trip');S.trips.push({id:'trip',on:true,dest:val('td'),from:val('tf'),to:val('tt'),who:w});msg='Modo viagem ativado.'}}
+ else if(a==='tripoff')S.trips=S.trips.filter(x=>x.id!=='trip');
+ else if(a==='photo'){const f=document.getElementById('ap').files[0];if(!f)msg='Escolha uma foto.';else{try{S.album.unshift({id:'p'+Date.now()+'-'+id(),who:me,cap:val('ac'),img:await shrink(f,720),ts:Date.now(),day:add(0)});msg='Foto compartilhada.'}catch(err){msg='Não consegui ler a foto.'}}}
+ else if(a==='photorm')S.album=S.album.filter(x=>x.id!==v);
+ else if(a==='food'){S.alerts=S.alerts.filter(x=>x.id!=='food');const al={id:'food',who:me,ts:Date.now()};S.alerts.push(al);localStorage.foodSeen=String(al.ts);msg='Aviso enviado para todos.'}
+ else if(a==='foodok')localStorage.foodSeen=v;
+ else if(a==='day')day=v;
+ else if(a==='mon'){const[y,m]=month.split('-').map(Number);month=iso(new Date(y,m-1+ +v,1)).slice(0,7);day=month+'-01'}
+ else if(a==='ev'){if(t=need('ev'))S.events.push({id:id(),who:me,text:t,day})}
+ else if(a==='rme')S.events=S.events.filter(x=>x.id!==v);
+ else if(a==='bill'){if(t=need('bill'))S.bills.push({id:id(),text:t,col:0})}
+ else if(a==='mv')S.bills.find(x=>x.id===v).col++;
+ else if(a==='rmb')S.bills=S.bills.filter(x=>x.id!==v);
+ else if(a==='pay'){S.pay[v]=val('m'+v);msg='Mesada salva.'}
+ else if(a==='theme'){const p=S.pref[me]||={};p.dark=!p.dark}
+ else if(a==='font'){const p=S.pref[me]||={};p.size=((p.size||0)+1)%3}
+ save();render()});
+(async()=>{if(sb){try{const{data}=await sb.auth.getSession();if(data.session)await start(data.session.user)}catch(e){msg='Sem conexão com o servidor.'}}else renew();render()})();
+</script></body></html>
